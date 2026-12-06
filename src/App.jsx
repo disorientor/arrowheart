@@ -225,16 +225,16 @@ export default function App() {
   ];
 
   // ==================== BUTTERFLIES ====================
-  // 1. Yellow butterfly flies vertically straight off the top of the screen
-  const yellowT = easeInCubic(clamp(progress / 0.82, 0, 1));
-  const yellowWidth = isMobile ? vw * 0.25 : Math.min(vw * 0.115, vh * 0.19, 162);
-  const yellowStart = { x: isMobile ? vw * 0.75 : vw * 0.74, y: isMobile ? vh * 0.13 : vh * 0.15 };
-  const yellowPos = {
-    x: yellowStart.x + Math.sin(yellowT * Math.PI) * 10,
-    y: lerp(yellowStart.y, -yellowWidth * 1.8 - 80, yellowT),
+  // 1. Orange butterfly flies off horizontally to the right side of the screen
+  const orangeT = easeInCubic(clamp(progress / 0.82, 0, 1));
+  const orangeWidth = isMobile ? vw * 0.24 : Math.min(vw * 0.106, vh * 0.175, 148);
+  const orangeStart = { x: isMobile ? vw * 0.78 : vw * 0.77, y: isMobile ? vh * 0.73 : vh * 0.73 };
+  const orangePos = {
+    x: lerp(orangeStart.x, vw + orangeWidth * 1.6 + 80, orangeT),
+    y: orangeStart.y - Math.sin(orangeT * Math.PI * 0.65) * vh * 0.09,
   };
-  const yellowRot = lerp(0, -14, yellowT);
-  const yellowScale = lerp(1, 1.08, yellowT);
+  const orangeRot = lerp(0, 14, orangeT);
+  const orangeScale = lerp(1, 1.06, orangeT);
 
   // 2. Three nav butterflies glide into the center along organic curved flight paths
   const navT = easeInOutCubic(clamp(progress / 0.96, 0, 1));
@@ -246,6 +246,7 @@ export default function App() {
       id: 'pink',
       label: 'About',
       src: assetUrl('butterfly-pink.png'),
+      zIndex: 30,
       width: isMobile ? vw * 0.2 : Math.min(vw * 0.094, vh * 0.155, 130),
       start: { x: isMobile ? vw * 0.22 : vw * 0.21, y: isMobile ? vh * 0.27 : vh * 0.28 },
       ctrl: { x: isMobile ? vw * 0.24 : vw * 0.18, y: isMobile ? vh * 0.34 : vh * 0.49 },
@@ -263,6 +264,7 @@ export default function App() {
       id: 'blue',
       label: 'Shop',
       src: assetUrl('butterfly-blue.png'),
+      zIndex: 30,
       width: isMobile ? vw * 0.26 : Math.min(vw * 0.118, vh * 0.19, 162),
       start: { x: isMobile ? vw * 0.24 : vw * 0.23, y: isMobile ? vh * 0.85 : vh * 0.85 },
       ctrl: { x: isMobile ? vw * 0.36 : vw * 0.37, y: isMobile ? vh * 0.72 : vh * 0.74 },
@@ -277,21 +279,23 @@ export default function App() {
       bobDelay: '-1.8s',
     },
     {
-      id: 'orange',
+      id: 'yellow',
       label: 'Contact',
-      src: assetUrl('butterfly-orange.png'),
-      width: isMobile ? vw * 0.24 : Math.min(vw * 0.106, vh * 0.175, 148),
-      start: { x: isMobile ? vw * 0.78 : vw * 0.77, y: isMobile ? vh * 0.73 : vh * 0.73 },
-      ctrl: { x: isMobile ? vw * 0.76 : vw * 0.79, y: isMobile ? vh * 0.78 : vh * 0.54 },
+      src: assetUrl('butterfly-yellow.png'),
+      // Sits above clouds (10) and behind the logo (20) so it glides behind the logo on scroll
+      zIndex: 15,
+      width: isMobile ? vw * 0.25 : Math.min(vw * 0.115, vh * 0.19, 162),
+      start: { x: isMobile ? vw * 0.75 : vw * 0.74, y: isMobile ? vh * 0.13 : vh * 0.15 },
+      ctrl: { x: isMobile ? vw * 0.72 : vw * 0.67, y: isMobile ? vh * 0.44 : vh * 0.34 },
       end: isMobile
         ? { x: vw * 0.5, y: vh * 0.75 }
         : { x: vw * 0.695, y: vh * 0.525 },
       startRot: 0,
-      endRot: 5,
-      endScale: isMobile ? 1.04 : 1.08,
-      fadeDelay: '440ms',
-      bobDur: '5.2s',
-      bobDelay: '-3.1s',
+      endRot: -6,
+      endScale: isMobile ? 0.94 : 0.96,
+      fadeDelay: '160ms',
+      bobDur: '4.8s',
+      bobDelay: '-1.1s',
     },
   ];
 
@@ -419,26 +423,27 @@ export default function App() {
           </div>
         </div>
 
-        {/* ==================== YELLOW BUTTERFLY (Flies Off Vertically) ==================== */}
+        {/* ==================== ORANGE BUTTERFLY (Flies Off To Side) ==================== */}
         <div
           className="butterfly-anchor"
           style={{
-            width: `${yellowWidth}px`,
-            transform: `translate3d(${yellowPos.x}px, ${yellowPos.y}px, 0) translate3d(-50%, -50%, 0) rotate(${yellowRot}deg) scale(${yellowScale})`,
+            width: `${orangeWidth}px`,
+            zIndex: 30,
+            transform: `translate3d(${orangePos.x}px, ${orangePos.y}px, 0) translate3d(-50%, -50%, 0) rotate(${orangeRot}deg) scale(${orangeScale})`,
             pointerEvents: 'none',
           }}
         >
-          <div className="butterfly-fade" style={{ transitionDelay: '160ms' }}>
+          <div className="butterfly-fade" style={{ transitionDelay: '440ms' }}>
             <div
               className="butterfly-float"
               style={{
-                '--bob-dur': '4.6s',
-                '--bob-delay': '-1.1s',
+                '--bob-dur': '5.2s',
+                '--bob-delay': '-3.1s',
               }}
             >
               <img
                 className="butterfly-img"
-                src={assetUrl('butterfly-yellow.png')}
+                src={assetUrl('butterfly-orange.png')}
                 alt=""
                 draggable="false"
               />
@@ -458,6 +463,7 @@ export default function App() {
               className="butterfly-anchor"
               style={{
                 width: `${bf.width}px`,
+                zIndex: bf.zIndex,
                 transform: `translate3d(${pos.x}px, ${pos.y}px, 0) translate3d(-50%, -50%, 0) scale(${scale})`,
               }}
             >
