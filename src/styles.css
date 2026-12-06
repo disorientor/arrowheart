@@ -1,0 +1,362 @@
+:root {
+  --sky-blue: #a3b2cb;
+  --ink: #221d24;
+  --ink-soft: rgba(34, 29, 36, 0.68);
+  --cream: #f8f5ea;
+  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--sky-blue);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+body {
+  background-color: var(--sky-blue);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Tall scroll runway driving the sticky viewport stage */
+.scroll-runway {
+  position: relative;
+  width: 100%;
+  height: 290vh;
+  background-color: var(--sky-blue);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--sky-blue);
+  isolation: isolate;
+}
+
+/* Subtle organic watercolor/paper grain overlay for painterly cohesion */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(34, 29, 36, 0.65) 0.55px, transparent 0.55px);
+  background-size: 6px 6px;
+}
+
+/* ==================== CLOUDS ==================== */
+.cloud-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.cloud-fade {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  transition:
+    opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage.assets-in .cloud-fade {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.cloud-float {
+  display: block;
+  animation: cloudDrift var(--drift-dur, 14s) ease-in-out infinite alternate;
+  animation-delay: var(--drift-delay, 0s);
+}
+
+.cloud-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translate3d(calc(var(--drift-x, 8px) * -1), calc(var(--drift-y, 4px) * -1), 0);
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 8px), var(--drift-y, 4px), 0);
+  }
+}
+
+/* ==================== LOGO ==================== */
+.logo-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  will-change: transform;
+  transform-origin: center center;
+}
+
+.logo-anchor.is-docked {
+  cursor: pointer;
+}
+
+.logo-intro-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1600 / 929;
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.965);
+  transition:
+    opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage.logo-in .logo-intro-wrap {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.logo-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Rainbow arc sweep left-to-right via SVG stroke mask */
+.rainbow-mask-arc {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 430;
+  stroke-linecap: butt;
+  /* Exact arc length for r=465 over 156deg is ~1266 */
+  stroke-dasharray: 1320;
+  stroke-dashoffset: 1320;
+  transition: stroke-dashoffset 1.35s cubic-bezier(0.32, 0.04, 0.22, 1);
+}
+
+.stage.rainbow-in .rainbow-mask-arc {
+  stroke-dashoffset: 0;
+}
+
+.logo-base-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ==================== BUTTERFLIES ==================== */
+.butterfly-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  will-change: transform, opacity;
+}
+
+.butterfly-fade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.9);
+  transition:
+    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage.assets-in .butterfly-fade {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.butterfly-interactive {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.butterfly-interactive.is-nav-ready {
+  cursor: pointer;
+}
+
+.butterfly-interactive.is-nav-ready:hover {
+  transform: translate3d(0, -10px, 0) scale(1.06);
+}
+
+.butterfly-interactive.is-nav-ready:hover .butterfly-label {
+  color: var(--ink);
+  letter-spacing: 0.32em;
+}
+
+.butterfly-interactive.is-nav-ready:hover .butterfly-label::after {
+  transform: scaleX(1);
+  opacity: 0.75;
+}
+
+.butterfly-tilt {
+  width: 100%;
+  will-change: transform;
+}
+
+.butterfly-float {
+  display: block;
+  width: 100%;
+  animation: butterflyHover var(--bob-dur, 5.4s) ease-in-out infinite alternate;
+  animation-delay: var(--bob-delay, 0s);
+}
+
+.butterfly-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 8px 16px rgba(42, 52, 74, 0.14));
+  transition: filter 0.4s ease;
+}
+
+.butterfly-interactive.is-nav-ready:hover .butterfly-img {
+  filter: drop-shadow(0 16px 24px rgba(42, 52, 74, 0.22));
+}
+
+@keyframes butterflyHover {
+  0% {
+    transform: translate3d(0, -5px, 0) rotate(-1.8deg);
+  }
+  50% {
+    transform: translate3d(3px, 3px, 0) rotate(1.4deg);
+  }
+  100% {
+    transform: translate3d(-2px, 6px, 0) rotate(-0.8deg);
+  }
+}
+
+.butterfly-label {
+  position: relative;
+  margin-top: 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    color 0.3s ease,
+    letter-spacing 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.butterfly-label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0.26em;
+  bottom: -5px;
+  height: 1px;
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+/* ==================== SCROLL PROMPT ==================== */
+.scroll-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 8px 14px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(34, 29, 36, 0.72);
+  cursor: pointer;
+  transform: translate3d(-50%, 8px, 0);
+  opacity: 0;
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s ease;
+}
+
+.scroll-prompt:hover {
+  color: var(--ink);
+}
+
+.stage.prompt-in .scroll-prompt {
+  opacity: var(--prompt-opacity, 1);
+  transform: translate3d(-50%, 0, 0);
+}
+
+.scroll-arrow {
+  display: inline-block;
+  animation: arrowNudge 2.1s ease-in-out infinite;
+}
+
+@keyframes arrowNudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+/* ==================== REDUCED MOTION ==================== */
+@media (prefers-reduced-motion: reduce) {
+  .cloud-float,
+  .butterfly-float,
+  .scroll-arrow {
+    animation: none;
+  }
+}
