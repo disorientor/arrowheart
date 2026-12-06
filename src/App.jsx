@@ -5,6 +5,7 @@ const assetUrl = (file) => `${import.meta.env.BASE_URL}assets/${file}`;
 const PRELOAD_ASSETS = [
   assetUrl('logo-base.png'),
   assetUrl('logo-rainbow.png'),
+  assetUrl('logo-wordmark-mask.png'),
   assetUrl('cloud-1.png'),
   assetUrl('cloud-2.png'),
   assetUrl('cloud-3.png'),
@@ -35,9 +36,17 @@ const quadBezier = (p0, p1, p2, t) => {
 // Sweeps clockwise from 192deg (left behind 'A') to 348deg (right behind heart), arc length ~1266
 const RAINBOW_ARC_PATH = 'M 309.2 550.8 A 465 465 0 0 1 1218.8 550.8';
 
+// Exact centers of the 3 hand-drawn yellow stars in logo-base.png (1600x929), left to right
+const LOGO_STARS = [
+  { id: 'star-left', cx: 48.2, cy: 575.2, delay: '0ms' },
+  { id: 'star-mid', cx: 772.2, cy: 760.4, delay: '440ms' },
+  { id: 'star-right', cx: 1346.0, cy: 231.5, delay: '880ms' },
+];
+
 export default function App() {
   const runwayRef = useRef(null);
-  const [introStage, setIntroStage] = useState(0); // 0: blue bg, 1: logo base, 2: rainbow sweep, 3: clouds + butterflies, 4: scroll prompt
+  // 0: blue bg, 1: logo base, 2: arrowheart emission glow, 3: rainbow sweep, 4: stars twinkle, 5: clouds + butterflies, 6: scroll prompt
+  const [introStage, setIntroStage] = useState(0);
   const [progress, setProgress] = useState(0);
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
@@ -79,9 +88,11 @@ export default function App() {
     Promise.race([preload, fallback]).then(() => {
       if (cancelled) return;
       timers.push(setTimeout(() => setIntroStage(1), 180));   // Logo base fades in
-      timers.push(setTimeout(() => setIntroStage(2), 1080));  // Rainbow sweeps left -> right
-      timers.push(setTimeout(() => setIntroStage(3), 2320));  // Clouds & butterflies fade in
-      timers.push(setTimeout(() => setIntroStage(4), 3100));  // Subtle scroll hint appears
+      timers.push(setTimeout(() => setIntroStage(2), 920));   // Emission glow sweeps L -> R across Arrowheart
+      timers.push(setTimeout(() => setIntroStage(3), 1960));  // Rainbow sweeps L -> R
+      timers.push(setTimeout(() => setIntroStage(4), 3280));  // Stars individually glow & twinkle once each
+      timers.push(setTimeout(() => setIntroStage(5), 4580));  // Clouds & butterflies fade in
+      timers.push(setTimeout(() => setIntroStage(6), 5320));  // Subtle scroll hint appears
     });
 
     return () => {
@@ -304,9 +315,11 @@ export default function App() {
   const stageClasses = [
     'stage',
     introStage >= 1 ? 'logo-in' : '',
-    introStage >= 2 ? 'rainbow-in' : '',
-    introStage >= 3 ? 'assets-in' : '',
-    introStage >= 4 ? 'prompt-in' : '',
+    introStage >= 2 ? 'glow-in' : '',
+    introStage >= 3 ? 'rainbow-in' : '',
+    introStage >= 4 ? 'stars-in' : '',
+    introStage >= 5 ? 'assets-in' : '',
+    introStage >= 6 ? 'prompt-in' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -420,6 +433,129 @@ export default function App() {
               alt="Arrowheart Studios"
               draggable="false"
             />
+
+            {/* Layer 3 (overlay): Pre-rainbow Arrowheart emission/glow sweep + post-rainbow individual star twinkles */}
+            <svg
+              className="logo-fx-svg"
+              viewBox="0 0 1600 929"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                {/* Exact alpha mask of the 'Arrowheart' lettering */}
+                <mask
+                  id="wordmark-alpha-mask"
+                  maskUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width="1600"
+                  height="929"
+                >
+                  <image
+                    href={assetUrl('logo-wordmark-mask.png')}
+                    x="0"
+                    y="0"
+                    width="1600"
+                    height="929"
+                  />
+                </mask>
+
+                {/* Soft tilted luminous band for the left-to-right emission sweep */}
+                <linearGradient id="arrowheart-emission-grad" x1="0%" y1="0%" x2="100%" y2="14%">
+                  <stop offset="0%" stopColor="#fff7e8" stopOpacity="0" />
+                  <stop offset="28%" stopColor="#ffdbf0" stopOpacity="0.45" />
+                  <stop offset="50%" stopColor="#fffdf4" stopOpacity="0.96" />
+                  <stop offset="72%" stopColor="#ffe0c2" stopOpacity="0.48" />
+                  <stop offset="100%" stopColor="#fff7e8" stopOpacity="0" />
+                </linearGradient>
+
+                {/* Atmospheric outer bloom blur for genuine light emission */}
+                <filter
+                  id="emission-bloom-filter"
+                  x="-20%"
+                  y="-30%"
+                  width="140%"
+                  height="160%"
+                >
+                  <feGaussianBlur stdDeviation="24" />
+                </filter>
+
+                {/* Warm golden radial halo & core gradients for individual star twinkles */}
+                <radialGradient id="star-halo-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#fffbe0" stopOpacity="0.95" />
+                  <stop offset="38%" stopColor="#ffe57f" stopOpacity="0.62" />
+                  <stop offset="72%" stopColor="#ffd25a" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#ffd25a" stopOpacity="0" />
+                </radialGradient>
+
+                <radialGradient id="star-core-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+                  <stop offset="55%" stopColor="#fff6bd" stopOpacity="0.72" />
+                  <stop offset="100%" stopColor="#ffe066" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              {/* Outer atmospheric emission halo radiating off Arrowheart letters */}
+              <g filter="url(#emission-bloom-filter)" className="emission-outer-layer">
+                <g mask="url(#wordmark-alpha-mask)">
+                  <g className="emission-sweep-beam">
+                    <rect
+                      x="-460"
+                      y="340"
+                      width="440"
+                      height="540"
+                      fill="url(#arrowheart-emission-grad)"
+                    />
+                  </g>
+                </g>
+              </g>
+
+              {/* Crisp luminous core sheen gliding inside Arrowheart letters */}
+              <g mask="url(#wordmark-alpha-mask)" className="emission-inner-layer">
+                <g className="emission-sweep-beam">
+                  <rect
+                    x="-460"
+                    y="340"
+                    width="440"
+                    height="540"
+                    fill="url(#arrowheart-emission-grad)"
+                  />
+                </g>
+              </g>
+
+              {/* Individual star glow & twinkle (fires once each, left -> right, after rainbow) */}
+              {LOGO_STARS.map((star) => (
+                <g key={star.id} transform={`translate(${star.cx}, ${star.cy})`}>
+                  <g
+                    className="star-twinkle-group"
+                    style={{ '--star-delay': star.delay }}
+                  >
+                    <circle
+                      className="star-halo"
+                      r="86"
+                      fill="url(#star-halo-grad)"
+                    />
+                    <circle
+                      className="star-core"
+                      r="36"
+                      fill="url(#star-core-grad)"
+                    />
+                    {/* Crisp 4-point retro sparkle glint */}
+                    <path
+                      className="star-sparkle"
+                      d="M 0 -64 Q 5 -5 64 0 Q 5 5 0 64 Q -5 5 -64 0 Q -5 -5 0 -64 Z"
+                      fill="#fffef2"
+                    />
+                    {/* Subtle diagonal secondary glint */}
+                    <path
+                      className="star-sparkle-sub"
+                      d="M 0 -30 Q 2.5 -2.5 30 0 Q 2.5 2.5 0 30 Q -2.5 2.5 -30 0 Q -2.5 -2.5 0 -30 Z"
+                      fill="#fff6c4"
+                    />
+                  </g>
+                </g>
+              ))}
+            </svg>
           </div>
         </div>
 

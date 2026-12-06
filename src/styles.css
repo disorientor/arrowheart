@@ -174,6 +174,144 @@ body {
   -webkit-user-drag: none;
 }
 
+/* Overlay SVG for Arrowheart emission sweep & individual star twinkles */
+.logo-fx-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.emission-outer-layer {
+  mix-blend-mode: screen;
+  opacity: 0.92;
+}
+
+.emission-inner-layer {
+  mix-blend-mode: screen;
+  opacity: 0.88;
+}
+
+.emission-sweep-beam {
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+}
+
+.stage.glow-in .emission-sweep-beam {
+  animation: arrowheartEmissionSweep 1.18s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+}
+
+@keyframes arrowheartEmissionSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(2060px, 0, 0);
+  }
+}
+
+/* Individual star glow + twinkle (plays once each, staggered left-to-right) */
+.star-twinkle-group {
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.stage.stars-in .star-twinkle-group {
+  animation: starGlowOnce 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0ms) 1 both;
+}
+
+.star-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.stage.stars-in .star-halo {
+  animation: starHaloPulse 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0ms) 1 both;
+}
+
+.star-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.stage.stars-in .star-sparkle {
+  animation: starSparkleGlint 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0ms) 1 both;
+}
+
+.star-sparkle-sub {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.stage.stars-in .star-sparkle-sub {
+  animation: starSparkleSub 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0ms) 1 both;
+}
+
+@keyframes starGlowOnce {
+  0% {
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes starHaloPulse {
+  0% {
+    transform: scale(0.35);
+  }
+  38% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(0.8);
+  }
+}
+
+@keyframes starSparkleGlint {
+  0% {
+    transform: scale(0) rotate(-18deg);
+  }
+  36% {
+    transform: scale(1.12) rotate(6deg);
+  }
+  62% {
+    transform: scale(0.88) rotate(14deg);
+  }
+  100% {
+    transform: scale(0) rotate(28deg);
+  }
+}
+
+@keyframes starSparkleSub {
+  0% {
+    transform: scale(0) rotate(28deg);
+  }
+  40% {
+    transform: scale(1) rotate(48deg);
+  }
+  100% {
+    transform: scale(0) rotate(68deg);
+  }
+}
+
 /* ==================== BUTTERFLIES ==================== */
 .butterfly-anchor {
   position: absolute;
