@@ -47,6 +47,7 @@ const LOGO_STARS = [
 
 export default function App() {
   const runwayRef = useRef(null);
+  const introTimersRef = useRef([]);
   // 0: blue bg, 1: logo base, 2: arrowheart emission glow, 3: rainbow sweep, 4: stars twinkle, 5: clouds + butterflies, 6: scroll prompt
   const [introStage, setIntroStage] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -64,6 +65,25 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  const clearIntroTimers = () => {
+    introTimersRef.current.forEach(clearTimeout);
+    introTimersRef.current = [];
+  };
+
+  const scheduleIntroSequence = (initialDelay = 0) => {
+    clearIntroTimers();
+    const schedule = (fn, delay) => {
+      introTimersRef.current.push(setTimeout(fn, delay));
+    };
+
+    schedule(() => setIntroStage(1), initialDelay + 180);   // Logo base fades in
+    schedule(() => setIntroStage(2), initialDelay + 920);   // Emission glow sweeps L -> R across Arrowheart
+    schedule(() => setIntroStage(3), initialDelay + 1960);  // Rainbow sweeps L -> R
+    schedule(() => setIntroStage(4), initialDelay + 3280);  // Stars individually glow & twinkle once each
+    schedule(() => setIntroStage(5), initialDelay + 4580);  // Clouds & butterflies fade in
+    schedule(() => setIntroStage(6), initialDelay + 5320);  // Subtle scroll hint appears
+  };
+
   // Preload all artwork then orchestrate the exact intro sequence:
   // 1. Blue background
   // 2. Logo appears first (without rainbow)
@@ -71,7 +91,6 @@ export default function App() {
   // 4. Clouds & butterflies fade in
   useEffect(() => {
     let cancelled = false;
-    const timers = [];
 
     const preload = Promise.all(
       PRELOAD_ASSETS.map(
@@ -89,17 +108,12 @@ export default function App() {
 
     Promise.race([preload, fallback]).then(() => {
       if (cancelled) return;
-      timers.push(setTimeout(() => setIntroStage(1), 180));   // Logo base fades in
-      timers.push(setTimeout(() => setIntroStage(2), 920));   // Emission glow sweeps L -> R across Arrowheart
-      timers.push(setTimeout(() => setIntroStage(3), 1960));  // Rainbow sweeps L -> R
-      timers.push(setTimeout(() => setIntroStage(4), 3280));  // Stars individually glow & twinkle once each
-      timers.push(setTimeout(() => setIntroStage(5), 4580));  // Clouds & butterflies fade in
-      timers.push(setTimeout(() => setIntroStage(6), 5320));  // Subtle scroll hint appears
+      scheduleIntroSequence(0);
     });
 
     return () => {
       cancelled = true;
-      timers.forEach(clearTimeout);
+      clearIntroTimers();
     };
   }, []);
 
@@ -336,9 +350,12 @@ export default function App() {
     });
   };
 
-  const scrollToTop = () => {
+  const replaySplash = () => {
     if (progress < 0.35) return;
+    clearIntroTimers();
+    setIntroStage(0);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    scheduleIntroSequence(1150);
   };
 
   return (
@@ -380,14 +397,14 @@ export default function App() {
         {/* ==================== ARROWHEART STUDIOS LOGO ==================== */}
         <div
           className={`logo-anchor ${progress > 0.6 ? 'is-docked' : ''}`}
-          onClick={scrollToTop}
+          onClick={replaySplash}
           role={progress > 0.6 ? 'button' : undefined}
           tabIndex={progress > 0.6 ? 0 : undefined}
           aria-label="Arrowheart Studios"
           onKeyDown={(e) => {
             if (progress > 0.6 && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
-              scrollToTop();
+              replaySplash();
             }
           }}
           style={{
