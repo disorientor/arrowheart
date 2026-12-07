@@ -5,17 +5,17 @@ const SHOPIFY_STORE_URL =
   import.meta.env.VITE_SHOPIFY_STORE_URL || 'https://hvc01r-vc.myshopify.com';
 
 const PRELOAD_ASSETS = [
-  assetUrl('logo-base.png'),
-  assetUrl('logo-rainbow.png'),
-  assetUrl('logo-wordmark-mask.png'),
-  assetUrl('cloud-1.png'),
-  assetUrl('cloud-2.png'),
-  assetUrl('cloud-3.png'),
-  assetUrl('cloud-4.png'),
-  assetUrl('butterfly-pink.png'),
-  assetUrl('butterfly-yellow.png'),
-  assetUrl('butterfly-orange.png'),
-  assetUrl('butterfly-blue.png'),
+  assetUrl('logo-base.webp'),
+  assetUrl('logo-rainbow.webp'),
+  assetUrl('logo-wordmark-mask.webp'),
+  assetUrl('cloud-1.webp'),
+  assetUrl('cloud-2.webp'),
+  assetUrl('cloud-3.webp'),
+  assetUrl('cloud-4.webp'),
+  assetUrl('butterfly-pink.webp'),
+  assetUrl('butterfly-yellow.webp'),
+  assetUrl('butterfly-orange.webp'),
+  assetUrl('butterfly-blue.webp'),
 ];
 
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
@@ -185,7 +185,7 @@ export default function App() {
   const clouds = [
     {
       id: 'cloud-1',
-      src: assetUrl('cloud-1.png'),
+      src: assetUrl('cloud-1.webp'),
       width: isMobile ? vw * 0.54 : Math.min(vw * 0.28, vh * 0.44, 390),
       start: { x: isMobile ? vw * 0.34 : vw * 0.23, y: isMobile ? vh * 0.15 : vh * 0.17 },
       end: { x: isMobile ? vw * 0.12 : vw * 0.09, y: isMobile ? vh * 0.09 : vh * 0.09 },
@@ -198,7 +198,7 @@ export default function App() {
     },
     {
       id: 'cloud-2',
-      src: assetUrl('cloud-2.png'),
+      src: assetUrl('cloud-2.webp'),
       width: isMobile ? vw * 0.48 : Math.min(vw * 0.25, vh * 0.39, 348),
       start: { x: isMobile ? vw * 0.76 : vw * 0.74, y: isMobile ? vh * 0.31 : vh * 0.28 },
       end: { x: isMobile ? vw * 0.96 : vw * 0.92, y: isMobile ? vh * 0.28 : vh * 0.29 },
@@ -211,7 +211,7 @@ export default function App() {
     },
     {
       id: 'cloud-3',
-      src: assetUrl('cloud-3.png'),
+      src: assetUrl('cloud-3.webp'),
       width: isMobile ? vw * 0.48 : Math.min(vw * 0.25, vh * 0.39, 345),
       start: { x: isMobile ? vw * 0.31 : vw * 0.25, y: isMobile ? vh * 0.72 : vh * 0.72 },
       end: { x: isMobile ? vw * 0.1 : vw * 0.09, y: isMobile ? vh * 0.82 : vh * 0.82 },
@@ -224,7 +224,7 @@ export default function App() {
     },
     {
       id: 'cloud-4',
-      src: assetUrl('cloud-4.png'),
+      src: assetUrl('cloud-4.webp'),
       width: isMobile ? vw * 0.46 : Math.min(vw * 0.24, vh * 0.38, 330),
       start: { x: isMobile ? vw * 0.74 : vw * 0.76, y: isMobile ? vh * 0.88 : vh * 0.87 },
       end: { x: isMobile ? vw * 0.92 : vw * 0.91, y: isMobile ? vh * 0.94 : vh * 0.93 },
@@ -258,7 +258,7 @@ export default function App() {
     {
       id: 'pink',
       label: 'About',
-      src: assetUrl('butterfly-pink.png'),
+      src: assetUrl('butterfly-pink.webp'),
       zIndex: 30,
       width: isMobile ? vw * 0.2 : Math.min(vw * 0.094, vh * 0.155, 130),
       start: { x: isMobile ? vw * 0.22 : vw * 0.21, y: isMobile ? vh * 0.27 : vh * 0.28 },
@@ -277,7 +277,7 @@ export default function App() {
       id: 'blue',
       label: 'Shop',
       href: SHOPIFY_STORE_URL,
-      src: assetUrl('butterfly-blue.png'),
+      src: assetUrl('butterfly-blue.webp'),
       zIndex: 30,
       width: isMobile ? vw * 0.26 : Math.min(vw * 0.118, vh * 0.19, 162),
       start: { x: isMobile ? vw * 0.24 : vw * 0.23, y: isMobile ? vh * 0.85 : vh * 0.85 },
@@ -295,7 +295,7 @@ export default function App() {
     {
       id: 'yellow',
       label: 'Contact',
-      src: assetUrl('butterfly-yellow.png'),
+      src: assetUrl('butterfly-yellow.webp'),
       // Sits above clouds (10) and behind the logo (20) so it glides behind the logo on scroll
       zIndex: 15,
       width: isMobile ? vw * 0.25 : Math.min(vw * 0.115, vh * 0.19, 162),
@@ -420,7 +420,7 @@ export default function App() {
                 </mask>
               </defs>
               <image
-                href={assetUrl('logo-rainbow.png')}
+                href={assetUrl('logo-rainbow.webp')}
                 x="0"
                 y="0"
                 width="1600"
@@ -432,7 +432,7 @@ export default function App() {
             {/* Layer 2 (front): Arrowheart Studios lettering, heart, arrow & stars */}
             <img
               className="logo-base-img"
-              src={assetUrl('logo-base.png')}
+              src={assetUrl('logo-base.webp')}
               alt="Arrowheart Studios"
               draggable="false"
             />
@@ -455,7 +455,7 @@ export default function App() {
                   height="929"
                 >
                   <image
-                    href={assetUrl('logo-wordmark-mask.png')}
+                    href={assetUrl('logo-wordmark-mask.webp')}
                     x="0"
                     y="0"
                     width="1600"
@@ -582,7 +582,7 @@ export default function App() {
             >
               <img
                 className="butterfly-img"
-                src={assetUrl('butterfly-orange.png')}
+                src={assetUrl('butterfly-orange.webp')}
                 alt=""
                 draggable="false"
               />
