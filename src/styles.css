@@ -3,8 +3,8 @@
   --ink: #221d24;
   --ink-soft: rgba(34, 29, 36, 0.68);
   --cream: #f8f5ea;
-  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Calistoga', Georgia, serif;
+  --font-serif: 'Calistoga', Georgia, serif;
 }
 
 *,
@@ -347,6 +347,7 @@ body {
   padding: 0;
   color: inherit;
   font: inherit;
+  text-decoration: none;
   cursor: default;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }

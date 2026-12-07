@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const assetUrl = (file) => `${import.meta.env.BASE_URL}assets/${file}`;
+const SHOPIFY_STORE_URL =
+  import.meta.env.VITE_SHOPIFY_STORE_URL || 'https://hvc01r-vc.myshopify.com';
 
 const PRELOAD_ASSETS = [
   assetUrl('logo-base.png'),
@@ -274,6 +276,7 @@ export default function App() {
     {
       id: 'blue',
       label: 'Shop',
+      href: SHOPIFY_STORE_URL,
       src: assetUrl('butterfly-blue.png'),
       zIndex: 30,
       width: isMobile ? vw * 0.26 : Math.min(vw * 0.118, vh * 0.19, 162),
@@ -592,6 +595,7 @@ export default function App() {
           const pos = quadBezier(bf.start, bf.ctrl, bf.end, navT);
           const rot = lerp(bf.startRot, bf.endRot, navT);
           const scale = lerp(1, bf.endScale, navT);
+          const InteractiveTag = bf.href ? 'a' : 'div';
 
           return (
             <div
@@ -604,9 +608,18 @@ export default function App() {
               }}
             >
               <div className="butterfly-fade" style={{ transitionDelay: bf.fadeDelay }}>
-                <div
+                <InteractiveTag
                   className={`butterfly-interactive ${navReady ? 'is-nav-ready' : ''}`}
                   aria-label={bf.label}
+                  {...(bf.href
+                    ? {
+                        href: bf.href,
+                        tabIndex: navReady ? 0 : -1,
+                        onClick: (e) => {
+                          if (!navReady) e.preventDefault();
+                        },
+                      }
+                    : {})}
                 >
                   <div
                     className="butterfly-tilt"
@@ -636,7 +649,7 @@ export default function App() {
                   >
                     {bf.label}
                   </span>
-                </div>
+                </InteractiveTag>
               </div>
             </div>
           );
