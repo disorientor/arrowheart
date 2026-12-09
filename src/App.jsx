@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const assetUrl = (file) => `${import.meta.env.BASE_URL}assets/${file}`;
 const SHOPIFY_STORE_URL =
-  import.meta.env.VITE_SHOPIFY_STORE_URL || 'https://hvc01r-vc.myshopify.com';
+  import.meta.env.VITE_SHOPIFY_STORE_URL || 'https://shop.arrowheartstudios.com';
 
 const PRELOAD_ASSETS = [
   assetUrl('logo-base.webp'),
