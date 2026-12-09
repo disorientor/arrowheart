@@ -4,6 +4,21 @@ const assetUrl = (file) => `${import.meta.env.BASE_URL}assets/${file}`;
 const SHOPIFY_STORE_URL =
   import.meta.env.VITE_SHOPIFY_STORE_URL || 'https://shop.arrowheartstudios.com';
 
+const CONTACT_LINKS = [
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    handle: '@arrowheartstudios',
+    href: 'https://www.instagram.com/arrowheartstudios/',
+  },
+  {
+    id: 'tiktok',
+    label: 'TikTok',
+    handle: '@arrowheartstudios',
+    href: 'https://www.tiktok.com/@arrowheartstudios',
+  },
+];
+
 const PRELOAD_ASSETS = [
   assetUrl('logo-base.webp'),
   assetUrl('logo-rainbow.webp'),
@@ -48,9 +63,11 @@ const LOGO_STARS = [
 export default function App() {
   const runwayRef = useRef(null);
   const introTimersRef = useRef([]);
+  const contactRef = useRef(null);
   // 0: blue bg, 1: logo base, 2: arrowheart emission glow, 3: rainbow sweep, 4: stars twinkle, 5: clouds + butterflies, 6: scroll prompt
   const [introStage, setIntroStage] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [contactOpen, setContactOpen] = useState(false);
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
     h: typeof window !== 'undefined' ? window.innerHeight : 900,
@@ -267,6 +284,31 @@ export default function App() {
   const navT = easeInOutCubic(clamp(progress / 0.96, 0, 1));
   const labelReveal = easeOutCubic(clamp((progress - 0.72) / 0.24, 0, 1));
   const navReady = progress > 0.78;
+
+  // Close Contact dropdown when scrolling away, clicking outside, or pressing Escape
+  useEffect(() => {
+    if (!navReady && contactOpen) {
+      setContactOpen(false);
+    }
+  }, [navReady, contactOpen]);
+
+  useEffect(() => {
+    if (!contactOpen) return;
+    const onPointerDown = (e) => {
+      if (contactRef.current && !contactRef.current.contains(e.target)) {
+        setContactOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setContactOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [contactOpen]);
 
   const navButterflies = [
     {
@@ -612,21 +654,25 @@ export default function App() {
           const pos = quadBezier(bf.start, bf.ctrl, bf.end, navT);
           const rot = lerp(bf.startRot, bf.endRot, navT);
           const scale = lerp(1, bf.endScale, navT);
-          const InteractiveTag = bf.href ? 'a' : 'div';
+          const isContact = bf.id === 'yellow';
+          const InteractiveTag = bf.href ? 'a' : isContact ? 'button' : 'div';
 
           return (
             <div
               key={bf.id}
-              className="butterfly-anchor"
+              ref={isContact ? contactRef : undefined}
+              className={`butterfly-anchor ${isContact && contactOpen ? 'is-contact-open' : ''}`}
               style={{
                 width: `${bf.width}px`,
-                zIndex: bf.zIndex,
+                zIndex: isContact && contactOpen ? 45 : bf.zIndex,
                 transform: `translate3d(${pos.x}px, ${pos.y}px, 0) translate3d(-50%, -50%, 0) scale(${scale})`,
               }}
             >
               <div className="butterfly-fade" style={{ transitionDelay: bf.fadeDelay }}>
                 <InteractiveTag
-                  className={`butterfly-interactive ${navReady ? 'is-nav-ready' : ''}`}
+                  className={`butterfly-interactive ${navReady ? 'is-nav-ready' : ''} ${
+                    isContact && contactOpen ? 'is-active' : ''
+                  }`}
                   aria-label={bf.label}
                   {...(bf.href
                     ? {
@@ -634,6 +680,16 @@ export default function App() {
                         tabIndex: navReady ? 0 : -1,
                         onClick: (e) => {
                           if (!navReady) e.preventDefault();
+                        },
+                      }
+                    : isContact
+                    ? {
+                        type: 'button',
+                        tabIndex: navReady ? 0 : -1,
+                        'aria-expanded': contactOpen,
+                        'aria-haspopup': 'menu',
+                        onClick: () => {
+                          if (navReady) setContactOpen((open) => !open);
                         },
                       }
                     : {})}
@@ -667,6 +723,46 @@ export default function App() {
                     {bf.label}
                   </span>
                 </InteractiveTag>
+
+                {isContact && (
+                  <div
+                    className={`contact-dropdown ${contactOpen && navReady ? 'is-open' : ''}`}
+                    role="menu"
+                    aria-label="Contact links"
+                    aria-hidden={!(contactOpen && navReady)}
+                  >
+                    {CONTACT_LINKS.map((item) => (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        role="menuitem"
+                        tabIndex={contactOpen && navReady ? 0 : -1}
+                        className="contact-dropdown-link"
+                        onClick={() => setContactOpen(false)}
+                      >
+                        <span className="contact-icon" aria-hidden="true">
+                          {item.id === 'instagram' ? (
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                              <circle cx="12" cy="12" r="4.2" />
+                              <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+                            </svg>
+                          ) : (
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="contact-link-text">
+                          <span className="contact-platform">{item.label}</span>
+                          <span className="contact-handle">{item.handle}</span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           );
