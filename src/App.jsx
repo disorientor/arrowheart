@@ -1,10 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
+import AboutPage from './AboutPage';
 
 const assetUrl = (file) => `${import.meta.env.BASE_URL}assets/${file}`;
 const SHOPIFY_STORE_URL =
   import.meta.env.VITE_SHOPIFY_STORE_URL || 'https://shop.arrowheartstudios.com';
 
 const CONTACT_LINKS = [
+  {
+    id: 'email',
+    label: 'Email',
+    handle: 'arrowheartstudios@outlook.com',
+    href: 'mailto:arrowheartstudios@outlook.com',
+  },
   {
     id: 'instagram',
     label: 'Instagram',
@@ -68,10 +75,55 @@ export default function App() {
   const [introStage, setIntroStage] = useState(0);
   const [progress, setProgress] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
+  const [currentView, setCurrentView] = useState(() =>
+    typeof window !== 'undefined' && window.location.hash === '#about' ? 'about' : 'home'
+  );
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
     h: typeof window !== 'undefined' ? window.innerHeight : 900,
   }));
+
+  // Keep view synced with URL hash (#about) for deep links and browser Back/Forward
+  useEffect(() => {
+    const onHashChange = () => {
+      const nextView = window.location.hash === '#about' ? 'about' : 'home';
+      setCurrentView(nextView);
+      if (nextView === 'about') {
+        setContactOpen(false);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const openAboutPage = () => {
+    setContactOpen(false);
+    if (window.location.hash !== '#about') {
+      window.location.hash = '#about';
+    } else {
+      setCurrentView('about');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
+
+  const goHome = () => {
+    clearIntroTimers();
+    if (window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    setCurrentView('home');
+    setIntroStage(6);
+    setProgress(1);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const runway = runwayRef.current;
+        if (runway) {
+          window.scrollTo({ top: runway.offsetHeight - window.innerHeight, behavior: 'auto' });
+        }
+      });
+    });
+  };
 
   // Track viewport size for pixel-exact corner docking and responsive layouts
   useEffect(() => {
@@ -314,6 +366,7 @@ export default function App() {
     {
       id: 'pink',
       label: 'About',
+      href: '#about',
       src: assetUrl('butterfly-pink.webp'),
       zIndex: 30,
       width: isMobile ? vw * 0.2 : Math.min(vw * 0.094, vh * 0.155, 130),
@@ -399,6 +452,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     scheduleIntroSequence(1150);
   };
+
+  if (currentView === 'about') {
+    return <AboutPage onBack={goHome} shopUrl={SHOPIFY_STORE_URL} />;
+  }
 
   return (
     <main className="scroll-runway" ref={runwayRef}>
@@ -655,6 +712,7 @@ export default function App() {
           const rot = lerp(bf.startRot, bf.endRot, navT);
           const scale = lerp(1, bf.endScale, navT);
           const isContact = bf.id === 'yellow';
+          const isAbout = bf.id === 'pink';
           const InteractiveTag = bf.href ? 'a' : isContact ? 'button' : 'div';
 
           return (
@@ -679,7 +737,14 @@ export default function App() {
                         href: bf.href,
                         tabIndex: navReady ? 0 : -1,
                         onClick: (e) => {
-                          if (!navReady) e.preventDefault();
+                          if (!navReady) {
+                            e.preventDefault();
+                            return;
+                          }
+                          if (isAbout) {
+                            e.preventDefault();
+                            openAboutPage();
+                          }
                         },
                       }
                     : isContact
@@ -731,36 +796,45 @@ export default function App() {
                     aria-label="Contact links"
                     aria-hidden={!(contactOpen && navReady)}
                   >
-                    {CONTACT_LINKS.map((item) => (
-                      <a
-                        key={item.id}
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        role="menuitem"
-                        tabIndex={contactOpen && navReady ? 0 : -1}
-                        className="contact-dropdown-link"
-                        onClick={() => setContactOpen(false)}
-                      >
-                        <span className="contact-icon" aria-hidden="true">
-                          {item.id === 'instagram' ? (
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-                              <circle cx="12" cy="12" r="4.2" />
-                              <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
-                            </svg>
-                          ) : (
-                            <svg viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-                            </svg>
-                          )}
-                        </span>
-                        <span className="contact-link-text">
-                          <span className="contact-platform">{item.label}</span>
-                          <span className="contact-handle">{item.handle}</span>
-                        </span>
-                      </a>
-                    ))}
+                    {CONTACT_LINKS.map((item) => {
+                      const isExternal = item.href.startsWith('http');
+                      return (
+                        <a
+                          key={item.id}
+                          href={item.href}
+                          {...(isExternal
+                            ? { target: '_blank', rel: 'noopener noreferrer' }
+                            : {})}
+                          role="menuitem"
+                          tabIndex={contactOpen && navReady ? 0 : -1}
+                          className="contact-dropdown-link"
+                          onClick={() => setContactOpen(false)}
+                        >
+                          <span className="contact-icon" aria-hidden="true">
+                            {item.id === 'email' ? (
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
+                                <path d="M3.5 6.5 12 13l8.5-6.5" />
+                              </svg>
+                            ) : item.id === 'instagram' ? (
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                                <circle cx="12" cy="12" r="4.2" />
+                                <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+                              </svg>
+                            ) : (
+                              <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+                              </svg>
+                            )}
+                          </span>
+                          <span className="contact-link-text">
+                            <span className="contact-platform">{item.label}</span>
+                            <span className="contact-handle">{item.handle}</span>
+                          </span>
+                        </a>
+                      );
+                    })}
                   </div>
                 )}
               </div>
